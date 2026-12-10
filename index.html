@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Multi Muse</title>
+<link rel="stylesheet" href="./styles.css">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#059669">
+</head>
+<body>
+<div class="stage">
+<div class="app" id="app">
+
+  <!-- ======== CHAT ======== -->
+  <section class="view active" id="view-chat">
+    <div class="chathead">
+      <button class="iconbtn" id="accountBtn" aria-label="Ganti akun" style="padding:0"></button>
+      <div class="ttl">Multi Muse</div>
+      <button class="iconbtn" id="soundBtn" aria-label="Suara notifikasi"></button>
+      <button class="iconbtn" id="newRoomBtn" aria-label="Buat ruang baru"></button>
+    </div>
+    <div class="hubcard">
+      <div class="status"><span class="pulse"></span> Hub lokal · mode simulasi</div>
+      <div class="hubmembers" id="hubMembers"></div>
+    </div>
+    <div class="chips" id="roomFilters"></div>
+    <div id="roomList"></div>
+  </section>
+
+  <!-- ======== DASHBOARD ======== -->
+  <section class="view" id="view-dashboard">
+    <h1 class="page">Dashboard</h1>
+    <div class="search"><span data-ic="search"></span>
+      <input id="dashSearch" type="search" placeholder="Cari slot, catatan, atau channel" /></div>
+    <div class="card" style="margin-bottom:13px">
+      <div class="statgrid" id="dashStats"></div>
+      <div class="tiny muted" style="margin-top:13px" id="dashVersion"></div>
+    </div>
+    <div class="card">
+      <div class="chips" id="dashFilters" style="margin-bottom:12px"></div>
+      <div style="font-weight:700;font-size:15.5px;margin-bottom:11px">Progres hari ini</div>
+      <div class="bar" style="height:7px"><i id="dashProgress" style="width:0%"></i></div>
+      <div class="small muted" style="margin-top:9px" id="dashProgressLab"></div>
+    </div>
+    <h2 class="sec">Channel <span class="spacer"></span>
+      <button class="btn" id="addChannelBtn" style="padding:9px 16px;min-height:40px"></button></h2>
+    <div id="channelList"></div>
+    <h2 class="sec">Jadwal Upload <span class="spacer"></span>
+      <button class="btn" id="addSlotBtn" style="padding:9px 16px;min-height:40px"></button></h2>
+    <div id="slotList"></div>
+  </section>
+
+  <!-- ======== KUOTA ======== -->
+  <section class="view" id="view-kuota">
+    <div style="display:flex;align-items:flex-start">
+      <h1 class="page" style="flex:1">Kuota</h1>
+      <button class="iconbtn" id="refreshQuota" aria-label="Perbarui kuota" style="margin-top:16px"></button>
+    </div>
+    <div id="quotaList"></div>
+  </section>
+
+  <!-- ======== ANGGOTA ======== -->
+  <section class="view" id="view-anggota">
+    <div style="display:flex;align-items:flex-start">
+      <h1 class="page" style="flex:1">Anggota</h1>
+      <button class="iconbtn" id="addMemberBtn" aria-label="Tambah anggota" style="margin-top:16px"></button>
+    </div>
+    <div class="search"><span data-ic="search"></span>
+      <input id="memberSearch" type="search" placeholder="Cari anggota" /></div>
+    <div class="card" style="margin-bottom:14px"><div class="statgrid" id="memberStats"
+      style="justify-content:flex-start;gap:34px;text-align:left"></div></div>
+    <div class="chips" id="memberFilters"></div>
+    <div id="memberList"></div>
+  </section>
+
+  <!-- ======== PENGATURAN ======== -->
+  <section class="view" id="view-pengaturan">
+    <h1 class="page">Pengaturan</h1>
+    <div class="setcard">
+      <h3>Akun</h3>
+      <div style="display:flex;align-items:center;gap:13px">
+        <div id="accAvatar"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:17px" id="accName"></div>
+          <div class="small muted" id="accSub"></div>
+        </div>
+        <span class="pulse"></span>
+      </div>
+      <div class="tiny muted" style="margin:13px 0" id="hubInfo"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn green" id="loginOtherBtn" style="flex:1"></button>
+        <button class="btn" id="logoutBtn"></button>
+      </div>
+      <button class="btn" id="cekKoneksiBtn" style="margin-top:10px"></button>
+      <div class="tiny muted" style="margin-top:11px;line-height:1.5">
+        Mode replika lokal: balasan anggota adalah simulasi di perangkat ini,
+        belum tersambung ke hub asli.</div>
+    </div>
+
+    <div class="setcard">
+      <h3>Anggota hub</h3>
+      <div class="hublist" id="settingsMembers"></div>
+      <div class="tiny muted" style="margin-top:13px">CRUD anggota tersedia di tab Anggota untuk pemilik.</div>
+    </div>
+
+    <div class="setcard">
+      <h3>Notifikasi</h3>
+      <button class="btn" id="pushBtn"></button>
+      <div class="tiny muted" style="margin-top:11px;line-height:1.5" id="pushInfo">
+        Perangkat terdaftar di hub: 0. Pengiriman push belum aktif karena kredensial
+        hub belum tersedia; registrasi perangkat tetap tersimpan.</div>
+    </div>
+
+    <div class="setcard">
+      <h3>Tampilan</h3>
+      <div class="setrow"><span class="grow">Hemat baterai</span>
+        <button class="switch" data-set="battery" aria-label="Hemat baterai"></button></div>
+      <div class="setrow"><span class="grow">Animasi transisi</span>
+        <button class="switch on" data-set="anim" aria-label="Animasi transisi"></button></div>
+      <div class="setrow"><span class="grow">Getaran saat ketuk</span>
+        <button class="switch on" data-set="vibrate" aria-label="Getaran saat ketuk"></button></div>
+      <div class="seg" id="themeSeg"></div>
+    </div>
+
+    <div class="setcard">
+      <h3>Pesan terjadwal</h3>
+      <div class="small muted" style="line-height:1.5;margin-bottom:10px">
+        Tersinkron di hub dan dikirim hub saat jatuh tempo, walau app tertutup.</div>
+      <div id="schedList"></div>
+      <button class="btn" id="addSchedBtn" style="margin-top:8px"></button>
+    </div>
+
+    <div class="setcard">
+      <h3>Kunci PIN</h3>
+      <div class="small muted" id="pinInfo" style="margin-bottom:12px">PIN tersinkron di hub belum aktif.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="pinBtn">Buat PIN</button>
+        <button class="btn" id="lockNowBtn" style="display:none">Kunci sekarang</button>
+      </div>
+    </div>
+
+    <div class="setcard">
+      <h3>Riwayat</h3>
+      <div id="activityLog"></div>
+    </div>
+  </section>
+
+  <!-- ======== ROOM ======== -->
+  <div class="roomview" id="roomView">
+    <div class="roomhead">
+      <button class="iconbtn" id="roomBack" aria-label="Kembali"></button>
+      <div id="roomAvatar"></div>
+      <div class="meta">
+        <div class="name" id="roomName"></div>
+        <div class="sub" id="roomSub"></div>
+      </div>
+      <button class="iconbtn" id="roomSearchBtn" aria-label="Cari pesan"></button>
+      <button class="iconbtn" id="roomMenuBtn" aria-label="Menu ruang"></button>
+    </div>
+    <div class="roomchips chips" id="roomChips" style="margin:0"></div>
+    <div class="search" id="roomSearchBar" style="display:none;margin:0 14px 10px">
+      <span data-ic="search"></span>
+      <input id="roomSearchInput" type="search" placeholder="Cari di ruang ini" /></div>
+    <div class="msgs" id="msgList"></div>
+    <div class="quickmenu" id="quickMenu"></div>
+    <div class="mentions" id="mentionBox"></div>
+    <div class="msgmenu" id="msgMenu"></div>
+    <div class="composerwrap">
+      <div class="replybar" id="replyBar">
+        <div class="rb"><b id="replyWho"></b><span id="replyText"></span></div>
+        <button class="iconbtn" id="replyCancel" aria-label="Batal balas"></button>
+      </div>
+      <div class="composer">
+        <button class="round clip" id="clipBtn" aria-label="Lampiran"></button>
+        <button class="round bolt" id="boltBtn" aria-label="Aksi cepat"></button>
+        <div class="field">
+          <textarea id="composer" rows="1" maxlength="4000" placeholder="Ketik pesan..."></textarea>
+          <span class="charcount" id="charCount"></span>
+        </div>
+        <button class="round send" id="sendBtn" aria-label="Kirim"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom nav -->
+  <nav class="nav" id="bottomNav"></nav>
+
+  <!-- sheet -->
+  <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+
+  <!-- lock -->
+  <div class="lock" id="lockScreen">
+    <div style="font-weight:800;font-size:21px">Multi Muse terkunci</div>
+    <div class="small muted">Masukkan PIN 4 angka</div>
+    <div class="dots" id="lockDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="lockPad"></div>
+  </div>
+
+  <!-- login / ganti akun -->
+  <div class="login" id="loginScreen">
+    <div style="display:flex;align-items:center">
+      <span style="flex:1"></span>
+      <button class="iconbtn" id="loginClose" aria-label="Tutup"></button>
+    </div>
+    <h2 id="loginTitle">Login akun lain</h2>
+    <div class="small muted" style="line-height:1.5;margin-bottom:18px">
+      Pilih akun Muse di hub ini, atau masuk dengan akun baru.
+      Akun tersimpan lokal di sesi ini (mode simulasi), bukan login Muse asli.</div>
+    <div id="loginAccounts"></div>
+    <h2 class="sec">Akun baru</h2>
+    <div class="fld"><label>Nama akun</label>
+      <input id="loginName" maxlength="30" placeholder="Mis. Micaa" /></div>
+    <div class="fld"><label>Handle</label>
+      <input id="loginHandle" maxlength="30" placeholder="@micaa" /></div>
+    <button class="btn green" id="loginNewBtn" style="width:100%;padding:14px">Login dengan akun baru</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+</div>
+<script src="./app-part1.js"></script>
+<script src="./app-part2.js"></script>
+<script src="./app-part3.js"></script>
+<script src="./app-part4.js"></script>
+<script src="./app-part5.js"></script>
+<script src="./app-part6.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}</script>
+</body>
+  </html>
